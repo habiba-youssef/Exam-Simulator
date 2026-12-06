@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice Exam</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="inner"><div><h1 id="examTitle">Practice Exam</h1><small>Unofficial simulation · source answer key</small></div><div id="timer">Elapsed: 00:00:00</div></div></header>
+<main>
+
+<section id="summary" class="card summary hidden" aria-live="polite"></section>
+
+<div class="layout">
+<section class="card"><div class="top"><h2 id="position"></h2><button id="flag" type="button">⚑ Flag for review</button></div><div id="question" class="question"></div><div id="exhibits"></div><div id="exhibitReference" class="muted"></div><div id="instruction" class="muted"></div><div id="options" class="options"></div><div class="reveal-controls"><button id="reveal" type="button" aria-expanded="false" aria-controls="feedback">Show answer</button></div><div id="feedback" class="hidden" aria-live="polite"></div><div class="actions"><button id="prev">← Previous</button><button id="clear">Clear answer</button><button id="next" class="primary">Next →</button></div></section>
+<aside class="card"><div class="top"><strong>Question navigator</strong><span id="count" class="muted"></span></div><div class="bar"><div id="progress"></div></div><div id="legend" class="legend"><span class="done">Answered</span><span class="mark">Flagged</span></div><div id="nav" class="grid"></div><button id="submit" class="primary full">Submit exam</button><div class="exam-size-controls"><label for="examSize" class="muted">Questions per new attempt</label><input id="examSize" type="number" min="1" step="1" required><div id="sizeHint" class="muted"></div></div><button id="restart" class="full">Start new shuffled exam</button><p class="notice" id="note">Questions and choices are shuffled each attempt. Use Show answer for practice; revealed questions are tracked in your results. Refreshing or closing this tab resets the exam.</p></aside></div></main>
+
+<script>
+const BANK = __QUESTION_BANK_JSON__;
+const EXAM_TITLE = __EXAM_TITLE_JSON__;
+const $=id=>document.getElementById(id);
+let order=[], answers={}, flags=new Set(), revealed=new Set(), seen=new Set(), index=0, submitted=false, started=0, ended=0;
+function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// Shuffle options and assign fresh A, B, C... labels, remapping the answer key.
+function shuffleOptions(q){
+    const pairs=shuffle(Object.entries(q.options));
+    const options={}, correct=[];
+    pairs.forEach(([oldLetter,text],i)=>{
+        const newLetter=String.fromCharCode(65+i);
+        options[newLetter]=text;
+        if(q.correct.includes(oldLetter)) correct.push(newLetter);
+    });
+    return {...q,options,correct};
+}
+function equal(a,b){return a.length===b.length && b.every(x=>a.includes(x));}
+function selected(q){return answers[q.id]||[];}
+function correct(q){return equal(selected(q),q.correct);}
+function formatTime(ms){const t=Math.max(0,Math.floor(ms/1000));return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':');}
+function tick(){$('timer').textContent='Elapsed: '+formatTime((submitted?ended:Date.now())-started);}
+function begin(){const count=Number($('examSize').value); if(!Number.isInteger(count)||count<1||count>BANK.length){$('examSize').reportValidity();return false;} order=shuffle(BANK).slice(0,count).map(shuffleOptions);answers={};flags=new Set();revealed=new Set();seen=new Set();index=0;submitted=false;started=Date.now();ended=0;$('summary').classList.add('hidden');$('submit').classList.remove('hidden');$('note').textContent='Questions and choices are shuffled each attempt. Use Show answer for practice; revealed questions are tracked in your results. Refreshing or closing this tab resets the exam.';$('legend').innerHTML='<span class="done">Answered</span><span class="mark">Flagged</span>';render();tick();}
+function go(i){index=Math.max(0,Math.min(order.length-1,i));render();window.scrollTo({top:0,behavior:'auto'});}
+function render(){const q=order[index], multi=q.correct.length>1, visible=submitted||revealed.has(q.id); $('position').textContent=`${submitted?'Review':'Question'} ${index+1} of ${order.length}`+(submitted?` · Original #${q.id}`:'');$('question').textContent=q.question;$('instruction').textContent=multi?`Select ${q.correct.length} answers.`:'Select one answer.';$('flag').textContent=flags.has(q.id)?'⚑ Flagged':'⚑ Flag for review';$('flag').classList.toggle('flag-on',flags.has(q.id));$('flag').classList.toggle('hidden',submitted);$('exhibitReference').textContent=q.images.length?'':q.exhibitReference;$('exhibits').replaceChildren();for(const src of q.images){const img=document.createElement('img');img.className='exhibit';img.src=src;img.alt='Exhibit for original question '+q.id;$('exhibits').append(img);}
+$('options').replaceChildren();for(const [letter,text] of Object.entries(q.options)){const label=document.createElement('label');label.className='option';const input=document.createElement('input');input.type=multi?'checkbox':'radio';input.name='answer';input.value=letter;input.checked=selected(q).includes(letter);input.disabled=submitted;label.classList.toggle('selected',input.checked&&!visible);if(visible&&q.correct.includes(letter))label.classList.add('good');else if(visible&&input.checked)label.classList.add('bad');const l=document.createElement('span');l.className='letter';l.textContent=letter+'.';const t=document.createElement('span');t.textContent=text;label.append(input,l,t);$('options').append(label);input.addEventListener('change',()=>{if(multi){const s=new Set(selected(q));if(input.checked)s.add(letter);else s.delete(letter);answers[q.id]=[...s].sort();}else answers[q.id]=[letter];render();});}
+const f=$('feedback');
+$('reveal').classList.toggle('hidden',submitted);
+$('reveal').textContent=revealed.has(q.id)?'Hide answer':'Show answer';
+$('reveal').setAttribute('aria-expanded',String(visible));
+f.className=visible?'feedback '+(!selected(q).length&&!submitted?'good':correct(q)?'good':'bad'):'hidden';
+f.textContent=visible?((!submitted&&!selected(q).length?'':correct(q)?'Correct. ':selected(q).length?'Incorrect. ':'Unanswered. ')+`Your answer: ${selected(q).join(', ')||'None'} · Correct answer: ${q.correct.map(letter=>letter+'. '+q.options[letter]).join(' | ')}`):'';
+$('prev').disabled=index===0;$('next').textContent=index===order.length-1?(submitted?'End of review':'Finish exam'):'Next →';$('next').disabled=submitted&&index===order.length-1;$('clear').classList.toggle('hidden',submitted);$('clear').disabled=!selected(q).length;renderNav();}
+function renderNav(){const n=order.filter(q=>selected(q).length).length;$('count').textContent=`${n}/${order.length} answered`;$('progress').style.width=(100*n/order.length)+'%';$('nav').replaceChildren();order.forEach((q,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=`Question ${i+1}`+(flags.has(q.id)?' — flagged':'')+(selected(q).length?' — answered':'');if(i===index){b.classList.add('current');b.setAttribute('aria-current','step');}if(submitted)b.classList.add(correct(q)?'correct':selected(q).length?'incorrect':'skipped');else if(selected(q).length)b.classList.add('answered');if(flags.has(q.id))b.classList.add('flagged');b.onclick=()=>go(i);$('nav').append(b);});}
+function finish(){if(submitted)return;const unanswered=order.filter(q=>!selected(q).length).length;const incomplete=order.filter(q=>selected(q).length&&selected(q).length!==q.correct.length).length;const msg=`Submit your exam?\n${unanswered} unanswered, ${incomplete} with an incorrect number of selections.\nYou cannot change answers after submission.`;if(!window.confirm(msg))return;submitted=true;ended=Date.now();tick();const right=order.filter(correct).length;const wrong=order.length-right-unanswered;const pct=(100*right/order.length).toFixed(1);$('summary').innerHTML=`<div class="top"><h2>Exam results</h2><span class="muted">Time: ${formatTime(ended-started)}</span></div><p class="score">${pct}%</p><div class="stats"><strong>${right}/${order.length} correct</strong><span>${wrong} incorrect</span><span>${unanswered} unanswered</span></div><p class="muted">All correct choices must be selected, with no extra choices, to receive credit. Review below using the navigator. No official passing score is assumed. Answers revealed before submission: <strong>${seen.size}/${order.length}</strong> (included in the score).</p><button id="firstWrong" ${right===order.length?'disabled':''}>Review first missed question</button>`;$('summary').classList.remove('hidden');$('firstWrong').onclick=()=>go(order.findIndex(q=>!correct(q)));$('submit').classList.add('hidden');$('legend').innerHTML='<span class="right">Correct</span><span class="wrong">Incorrect</span><span>Unanswered</span>';$('note').textContent='Review mode: green highlights correct choices; red highlights incorrect selections.';go(0);}
+$('reveal').onclick=()=>{if(submitted)return;const id=order[index].id;if(revealed.has(id))revealed.delete(id);else{revealed.add(id);seen.add(id);}render();};
+$('prev').onclick=()=>go(index-1);$('next').onclick=()=>index===order.length-1?finish():go(index+1);$('clear').onclick=()=>{delete answers[order[index].id];render();};$('flag').onclick=()=>{const id=order[index].id;if(flags.has(id))flags.delete(id);else flags.add(id);render();};$('submit').onclick=finish;$('restart').onclick=()=>{if(!$('examSize').checkValidity()){$('examSize').reportValidity();return;}if(submitted||(!Object.values(answers).some(a=>a.length)&&!seen.size)||window.confirm('Discard this attempt and start a new shuffled exam?')){begin();window.scrollTo(0,0);}};
+
+// Initialize the exam from the CSV-loaded question bank.
+$('examTitle').textContent=EXAM_TITLE;
+document.title=EXAM_TITLE;
+$('examSize').max=BANK.length;
+$('examSize').value=BANK.length;
+$('sizeHint').textContent=`${BANK.length} questions available in this CSV.`;
+begin();
+setInterval(tick,1000);
+
+</script>
+</body></html>
