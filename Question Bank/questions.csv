@@ -1,12 +1,19 @@
-﻿Question Number,Question,Option A,Option B,Option C,Option D,Correct Answer,Correct Answer Text,Exhibit Reference,Exhibit Images
-1,Which planet is known as the Red Planet?,Venus,Mars,Jupiter,Saturn,B,Mars,,
-2,How many sides does a hexagon have?,Five,Seven,Six,Eight,C,Six,,
-3,Which two animals are mammals? (Choose two.),Dolphin,Crocodile,Penguin,Elephant,AD,Dolphin; Elephant,,
-4,Which country uses the flag shown in the image?,Japan,Canada,Brazil,Sweden,A,Japan,,images/q04_flag.png
-5,What is the largest ocean on Earth?,Atlantic Ocean,Indian Ocean,Arctic Ocean,Pacific Ocean,D,Pacific Ocean,,
-6,Which instrument has black and white keys?,Violin,Trumpet,Piano,Flute,C,Piano,,
-7,Which two of these are renewable energy sources? (Choose two.),Coal,Wind,Solar,Natural gas,BC,Wind; Solar,,
-8,What time is shown on the analog clock?,3:00,6:15,4:30,3:30,D,3:30,,images/q08_clock.png
-9,Which gas do plants absorb from the atmosphere during photosynthesis?,Oxygen,Carbon dioxide,Helium,Hydrogen,B,Carbon dioxide,,
-10,How many minutes are in two hours?,120,60,90,180,A,120,,
-11,How many sides do the two shapes shown have in total?,Five,Six,Seven,Eight,C,Seven,,images/q11_triangle.png|images/q11_square.png
+﻿Question Number,Question,Option A,Option B,Option C,Option D,Option E,Option F,Option G,Option H,Option I,Option J,Option K,Option L,Option M,Option N,Correct Answer,Correct Answer Text,Exhibit Reference,Exhibit Images,Case ID,Group ID,Topic,Question Type,Answer Data,Explanation,Source Page,Answer Images,Review Note
+1,Which planet is known as the Red Planet?,Venus,Mars,Jupiter,Saturn,,,,,,,,,,,B,Mars,,,,,,,,,,,
+2,How many sides does a hexagon have?,Five,Seven,Six,Eight,,,,,,,,,,,C,Six,,,,,,,,,,,
+3,Which two animals are mammals? (Choose two.),Dolphin,Crocodile,Penguin,Elephant,,,,,,,,,,,AD,Dolphin; Elephant,,,,,,,,,,,
+4,Which country uses the flag shown in the image?,Japan,Canada,Brazil,Sweden,,,,,,,,,,,A,Japan,,images/q04_flag.png,,,,,,,,,
+5,What is the largest ocean on Earth?,Atlantic Ocean,Indian Ocean,Arctic Ocean,Pacific Ocean,,,,,,,,,,,D,Pacific Ocean,,,,,,,,,,,
+6,Which instrument has black and white keys?,Violin,Trumpet,Piano,Flute,,,,,,,,,,,C,Piano,,,,,,,,,,,
+7,Which two of these are renewable energy sources? (Choose two.),Coal,Wind,Solar,Natural gas,,,,,,,,,,,BC,Wind; Solar,,,,,,,,,,,
+8,What time is shown on the analog clock?,3:00,6:15,4:30,3:30,,,,,,,,,,,D,3:30,,images/q08_clock.png,,,,,,,,,
+9,Which gas do plants absorb from the atmosphere during photosynthesis?,Oxygen,Carbon dioxide,Helium,Hydrogen,,,,,,,,,,,B,Carbon dioxide,,,,,,,,,,,
+10,How many minutes are in two hours?,120,60,90,180,,,,,,,,,,,A,120,,,,,,,,,,,
+11,How many sides do the two shapes shown have in total?,Five,Six,Seven,Eight,,,,,,,,,,,C,Seven,,images/q11_triangle.png|images/q11_square.png,,,,,,,,,
+12,Which transport option should the team use to bring the sample package to the office?,Bicycle,Cargo van,Train,,,,,,,,,,,,B,,,,DEMO,,Delivery,single,,,,,
+13,Choose the correct status of each requirement.,,,,,,,,,,,,,,,,,,,DEMO,,Delivery,yes_no,"[{""label"": ""The cargo van is available."", ""correct"": ""Yes""}, {""label"": ""The bicycle can carry the package."", ""correct"": ""No""}]",,,,
+14,Choose the office and delivery window.,,,,,,,,,,,,,,,,,,,DEMO,,Delivery,dropdown,"[{""label"": ""Office"", ""options"": [""North"", ""South""], ""correct"": ""North""}, {""label"": ""Time"", ""options"": [""Morning"", ""Evening""], ""correct"": ""Morning""}]",,,,
+15,Arrange the three delivery actions in order.,Deliver package,Pack item,Load van,Discard package,,,,,,,,,,,BCA,,,,DEMO,,Delivery,sequence,,"Pack the item before loading it, then deliver it.",,,
+16,"In your own words, name a way to confirm the package arrived.",,,,,,,,,,,,,,,,Obtain a signed delivery receipt.,,,,,Delivery,manual,,Other reasonable methods may also be acceptable.,,,
+17,The team needs to keep a printed delivery receipt. Proposed solution: print a copy. Does it meet the goal?,Yes,No,,,,,,,,,,,,,A,,,,,DEMO-G1,Delivery,,,,,,
+18,The team needs to keep a printed delivery receipt. Proposed solution: delete the receipt. Does it meet the goal?,Yes,No,,,,,,,,,,,,,B,,,,,DEMO-G1,Delivery,,,,,,

@@ -400,3 +400,18 @@ main {
 #restart  {
   margin-top: 9px;
 }
+
+/* Case studies and structured question types */
+.case-panel{border:1px solid var(--border);border-radius:10px;margin:16px 0;background:#f7f9fc;padding:14px}
+.case-panel summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.case-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.case-tabs button{font-size:13px;padding:6px 10px}
+.case-tabs button.active{background:var(--blue);color:white}
+.case-content{max-height:65vh;overflow:auto;padding:0 4px}
+.prewrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.field{display:grid;gap:6px;border:1px solid var(--border);border-radius:9px;padding:12px}
+select,textarea,#startNumber{font:inherit;padding:9px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--ink);max-width:100%;width:100%}
+.field-answer{color:var(--good);font-size:14px}
+.sequence{display:grid;gap:6px}.sequence button{text-align:left;font-weight:400}
+.sequence-row{display:flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:9px;padding:8px}.sequence-row span{flex:1}.sequence-row button{padding:4px 9px}
+#nav{max-height:55vh;overflow:auto;padding:3px}.grid button{min-width:0}.exam-size-controls{display:grid;gap:7px}.exam-size-controls label{font-size:13px;color:var(--muted)}.feedback .prewrap{margin:8px 0 12px}.feedback .exhibit{background:white}
