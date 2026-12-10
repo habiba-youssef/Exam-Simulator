@@ -39,13 +39,15 @@ Question Number,Question,Option A,Option B,Option C,Option D,Correct Answer,Corr
 3,How many sides do the two shapes have in total?,Five,Six,Seven,Eight,C,Seven,,images/q03_1.png|images/q03_2.png
 ```
 
-### Extraction instructions
+### Extraction and quality requirements for LLMs
 
-1. Extract all questions, answer choices and supplied correct answers from the document. Check images and visible answer corrections as well as the text. Preserve the original option order and meaningful formatting; remove accidental PDF line breaks.
-2. Extract relevant question images into `images/`, using unique names such as `q03_1.png`. Use PNG, JPEG, GIF or WebP. Reference one image as `images/q03_1.png` or multiple images as `images/q03_1.png|images/q03_2.png`. Do not include answer markings in question images.
-3. Remove genuine duplicates, retaining distinct questions and scenarios. Flag missing or conflicting answers instead of inventing them. If answer verification is requested, use official sources.
-4. Use a CSV writer to escape commas, quotes and multiline text correctly. Check that question IDs are unique, correct letters refer to existing choices and all image paths exist. Report any unresolved items or questions that cannot be represented by multiple-choice answers.
-5. Return a ZIP containing the replacement `Question Bank` folder with `questions.csv` and its images (if any). Do not include the demo questions or unrelated files.
+1. **Inspect the entire source.** Review text and rendered pages, including images, tables, diagrams, answer areas and corrections. Do not rely on text extraction alone. Transcribe all readable question and answer content, regardless of its presentation.
+2. **Preserve content.** Keep the original wording, option order, answer meaning and necessary context. Clean accidental line breaks while preserving real paragraphs, lists and code. Remove genuine duplicates only after comparing the full question, context and options.
+3. **Choose the appropriate representation.** Convert every question that can be faithfully represented as single- or multiple-choice into selectable options. Do not leave readable options solely in an image. If a question cannot be represented by this simulator without changing its meaning, report it separately rather than forcing an incompatible format.
+4. **Preserve supporting images.** Save necessary exhibits in `images/` as PNG, JPEG, GIF or WebP, using unique names. Paths are relative to the CSV: `images/q03_1.png` for one image, or `images/q03_1.png|images/q03_2.png` for multiple images. Remove answer markings from question exhibits; do not expose solutions before answering.
+5. **Handle answers carefully.** Preserve supplied keys and explicit source corrections. Flag missing, uncertain or conflicting answers rather than guessing. If technical verification is requested, use official sources and document any changes. Report unresolved questions that cannot be imported with a reliable key.
+6. **Validate content and compatibility.** Use a CSV writer to handle commas, quotes and multiline cells. Account for every source question; check that all available options and supporting information were captured, IDs are unique, correct letters match existing choices and all image paths exist. Test the generated bank with the existing simulator. Successful CSV loading alone is not sufficient.
+7. **Deliver the replacement bank.** Return a ZIP containing `Question Bank/questions.csv` and its required images, excluding demo content. Summarize source question count, imported count, duplicates removed and unresolved or omitted questions. Do not modify application code.
 
 ## Run the exam
 
@@ -55,4 +57,4 @@ Replace the existing `Question Bank` folder with the generated one. From the pro
 python exam.py
 ```
 
-Requires Python 3.9+ and a browser; no extra packages are needed. The question count and randomized answer keys are handled automatically.
+Requires Python 3.9+ and a browser; no extra packages are needed. The question count and shuffled answer keys are handled automatically. Multiple-answer questions require all correct choices and no extras.
