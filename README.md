@@ -76,7 +76,7 @@ For ordinary multiple-choice questions, Question Type can be blank; the app infe
 
 Each field needs a label. Dropdown fields require at least two distinct text options, and the correct value must exactly match an option. Yes/No defaults to `Yes` and `No`. Use `json.dumps()` and a CSV writer to store the JSON in one correctly escaped cell.
 
-Convert readable screenshot-based Yes/No, dropdown, matching and ordered-action questions into these formats. Do not use manual simply because the source uses an image. True coordinate-clicking hotspots are not supported; use selectable settings where possible. All parts must be correct for automatic credit; manual questions are self-marked separately.
+Choose the format that matches the actual response required. True coordinate-based image clicking is not implemented; represent selectable settings as options or fields when faithful to the source. All parts must be correct for automatic credit; manual questions are self-marked separately and excluded from the automatic score.
 
 ### 3. case_studies.csv
 
@@ -99,13 +99,15 @@ Save relevant images in `images/` as PNG, JPEG, GIF or WebP, using unique names.
 
 Use Exhibit Images for question or case study exhibits and Answer Images for solved screenshots. Do not reveal correct-answer markings in question exhibits.
 
-### 5. Extraction and validation instructions
+### 5. Extraction and quality requirements for LLMs
 
-1. Extract all questions, options, scenarios and supplied answers from the document, including image-only information and visible correction annotations. Preserve original order and meaningful formatting; clean accidental PDF line breaks.
-2. Link shared cases and connected scenarios correctly. Convert all supported question types to automatic grading wherever the source provides enough information.
-3. Remove genuine duplicates without removing distinct solutions or case contexts. Flag missing or conflicting answers in Review Note instead of guessing. If verification is requested, use official sources.
-4. Use a CSV writer to escape commas, quotes and multiline text. Validate question IDs, case references, correct letters, JSON fields and image paths. Report question counts, remaining manual questions and unresolved issues.
-5. Return a ZIP containing the replacement `Question Bank` folder with the required CSV files and images. Exclude demo content and unrelated files. An optional `import_review.csv` may document unresolved items.
+1. **Inspect the entire source.** Review text and rendered pages, including images, tables, diagrams, answer areas and corrections. Do not rely on text extraction alone. Transcribe all readable question and answer content, regardless of its presentation.
+2. **Preserve content and relationships.** Keep original wording, option order, intended meaning and necessary context. Clean accidental line breaks while preserving meaningful paragraphs, lists and code. Keep source question order and link shared scenarios using Case ID or Group ID as appropriate. Remove genuine duplicates without removing distinct scenarios or solutions.
+3. **Choose the appropriate question type.** Determine the response structure from the actual content, regardless of whether or how the source labels it. Use the supported formats above to reconstruct interactive answer areas, including readable options embedded in images. Extract every available choice and answer field into the appropriate CSV columns. Aim to preserve the original question experience and enable automatic grading wherever possible.
+4. **Preserve supporting information.** Retain all necessary exhibits and shared case information. Replace redundant static answer-selection images with interactive controls. Keep solution images and explanations separate from question exhibits so answers are not exposed prematurely.
+5. **Handle answers and exceptions.** Preserve supplied keys and explicit source corrections. Flag missing, conflicting or uncertain information rather than guessing. If technical verification is requested, use official sources and document any changes. Use `manual` only when the source lacks sufficient reliable information or the question cannot be faithfully represented by a supported automatic format. Extra transcription effort alone is not a reason for manual review. Record the reason for each manual entry in Review Note.
+6. **Validate content and compatibility.** Use a CSV writer to handle commas, quotes and multiline cells. Account for every source question; check that all available content, options and supporting information were captured. Reassess every manual question for possible automatic grading. Validate unique IDs, case/group relationships, correct letters and field values, JSON and image paths. Test the generated bank with the existing simulator. Successful CSV loading alone is not sufficient.
+7. **Deliver the replacement bank.** Return a ZIP containing the complete `Question Bank` folder, with the required CSV files and images. Exclude demo content. Summarize source and imported question counts, duplicates removed, automatically graded questions and remaining manual or unresolved questions. An optional `import_review.csv` may document exceptions. Do not modify application code.
 
 ## Run the exam
 
@@ -116,4 +118,4 @@ python exam.py --no-browser
 python exam.py
 ```
 
-The first command validates the bank without opening a browser; the second launches the simulator. Requires Python 3.9+ and a browser, with no extra packages. The question count is detected automatically.
+The first command validates the bank without opening a browser; the second launches the simulator. Requires Python 3.9+ and a browser, with no extra packages. The question count is detected automatically; source order is preserved.
